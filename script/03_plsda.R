@@ -3,7 +3,7 @@
 #   two-component PLS1 fitted with NIPALS (base R), VIP (Wold et al., 2001),
 #   leave-one-out Q2 and classification accuracy (threshold 0.5),
 #   exact permutation test on Q2 over all assignments of samples to treatments
-#   -> Figure 4, Supplementary S5
+#   -> Figure 4
 # =============================================================================
 pls1_nipals <- function(Z, y, A = 2) {
   E <- Z; f <- y; W <- T <- P <- NULL; q <- c()
@@ -46,10 +46,10 @@ run_plsda <- function(d, vars, key, labels) {
   PLS_VIP[[key]] <<- data.frame(model = key, variable = names(vip)[o], label = unname(labels[names(vip)[o]]),
                                 VIP = unname(vip[o]), direction = unname(dir[names(vip)[o]]))
 }
-run_plsda(M[M$sp == 'S', ], names(MORPHO), 'morpho_S', MORPHO_SHORT)
-run_plsda(M[M$sp == 'V', ], names(MORPHO), 'morpho_V', MORPHO_SHORT)
-run_plsda(CH[CH$sp == 'S', ], CV, 'chem_S', CHEM_SHORT)        # Vit B3 constant -> excluded (26 variables)
-run_plsda(CH[CH$sp == 'V', ], CHEM, 'chem_V', CHEM_SHORT)      # FRAP included (28 variables)
+run_plsda(M[M$sp == 'S', ], names(MORPHO), 'growth_S', MORPHO_SHORT)
+run_plsda(M[M$sp == 'V', ], names(MORPHO), 'growth_V', MORPHO_SHORT)
+run_plsda(CH[CH$sp == 'S', ], CV_BOTH, 'chemical_S', CHEM_SHORT)   # vitamin B3 not quantifiable (23 variables)
+run_plsda(CH[CH$sp == 'V', ], CHEM, 'chemical_V', CHEM_SHORT)      # vitamin B3 included (24 variables)
 S5a <- do.call(rbind, PLS_SUM); rownames(S5a) <- NULL
 S5b <- do.call(rbind, PLS_VIP); rownames(S5b) <- NULL
  
@@ -67,7 +67,7 @@ vip_plot <- function(key, title, sp, top = 15) {
     theme_classic(base_size = 9) +
     theme(plot.subtitle = element_text(size = 7, colour = 'grey30'), legend.position = 'bottom')
 }
-fig4 <- (vip_plot('morpho_S', '(A) Morphology,', 'S. vulgaris') | vip_plot('morpho_V', '(B) Morphology,', 'V. beccabunga')) /
-        (vip_plot('chem_S', '(C) Chemistry,', 'S. vulgaris') | vip_plot('chem_V', '(D) Chemistry,', 'V. beccabunga')) +
+fig4 <- (vip_plot('growth_S', '(A) Growth parameters,', 'S. vulgaris') | vip_plot('growth_V', '(B) Growth parameters,', 'V. beccabunga')) /
+        (vip_plot('chemical_S', '(C) Chemical parameters,', 'S. vulgaris') | vip_plot('chemical_V', '(D) Chemical parameters,', 'V. beccabunga')) +
         plot_layout(guides = 'collect', heights = c(8, 15)) & theme(legend.position = 'bottom')
 ggsave(file.path(OUT, 'Figure4_PLSDA_VIP.png'), fig4, width = 180, height = 200, units = 'mm', dpi = 600)

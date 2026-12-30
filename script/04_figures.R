@@ -1,10 +1,13 @@
 # =============================================================================
-# 04_figures.R : Figure 1 (key responses, mean +/- SD + Games-Howell CLD)
-#                Supplementary Figure S1 (delta% vs -log10 Welch p, Tables 2, 3, 7 variables)
+# 04_figures.R : Figure 1 (delta% vs -log10 Welch p, Tables 2, 3, 7 variables)
+#                Optional bar charts of the key responses (former Figure 1): not in the paper,
+#                the same values are in Tables 1a, 2 and 3. Set KEY_BARS <- TRUE to draw them
 # =============================================================================
  
-# ---- Figure 1 ----------------------------------------------------------------
-hatch <- function(xmin, xmax, ytop, slope, step) {          # 45? hatching clipped to a bar
+KEY_BARS <- FALSE
+
+# ---- Key responses (former Figure 1, optional) --------------------------------
+hatch <- function(xmin, xmax, ytop, slope, step) {          # 45-degree hatching clipped to a bar
   if (is.na(ytop) || ytop <= 0) return(NULL)
   x0s <- seq(xmin - ytop / slope, xmax, by = step)
   do.call(rbind, lapply(x0s, function(x0) {
@@ -38,25 +41,28 @@ bar_panel <- function(d, v, ylab, tag, show_letters = TRUE) {
   g <- g + annotate('text', x = c(1.5, 4), y = -ytop * 0.14, label = SPN, fontface = 'italic', size = 2.6) +
     coord_cartesian(ylim = c(0, ytop), clip = 'off') + theme(plot.margin = margin(5, 5, 18, 5))
   if (show_letters) g <- g + geom_text(aes(x = x, y = m + sd + ytop * 0.03, label = l), vjust = 0, size = 3, na.rm = TRUE)
-  if (all(is.na(s$m[1:2]))) g <- g + annotate('text', x = c(1, 2), y = ytop * 0.04, label = 'n.d.', colour = 'grey40', size = 2.8)
+  if (all(is.na(s$m[1:2]))) g <- g + annotate('text', x = c(1, 2), y = ytop * 0.04, label = unname(LOD[v]), colour = 'grey40', size = 2.8)
   g
 }
-fig1 <- (bar_panel(M,  'fresh_weight', expression('Fresh weight (g plant'^-1*')'), '(A)') |
+if (KEY_BARS) {
+key_bars <- (bar_panel(M,  'fresh_weight', expression('Fresh weight (g plant'^-1*')'), '(A)') |
          bar_panel(M,  'leaf_area',    expression('Leaf area (cm'^2*' plant'^-1*')'), '(B)') |
          bar_panel(CH, 'proteins',     expression('Proteins (g 100 g'^-1*' FW)'), '(C)')) /
-        (bar_panel(CH, 'flav',         expression('Total flavonoids (mg QE 100 g'^-1*' FW)'), '(D)') |
-         bar_panel(CH, 'frap',         expression('FRAP (\u00b5mol Fe'^'2+'*' 100 g'^-1*' FW)'), '(E)', show_letters = FALSE) |
+        (bar_panel(CH, 'flav',         expression('Total flavonoids (mg QE kg'^-1*' FW)'), '(D)') |
+         bar_panel(CH, 'sugars',       expression('Soluble sugars (g kg'^-1*' FW)'), '(E)') |
          bar_panel(CH, 'carotenoids',  expression('Carotenoids (mg kg'^-1*' FW)'), '(F)'))
-ggsave(file.path(OUT, 'Figure1_key_responses.png'), fig1, width = 180, height = 120, units = 'mm', dpi = 600)
+ggsave(file.path(OUT, 'Extra_key_responses.png'), key_bars, width = 180, height = 120, units = 'mm', dpi = 600)
  
-# ---- Supplementary Figure S1 ----------------------------------------------------------------
+}
+
+# ---- Figure 1 ----------------------------------------------------------------
 vv <- CHEM_DEF$var[CHEM_DEF$table %in% c(2, 3, 7)]
 f2 <- rbind(
   data.frame(sp = 'S. vulgaris',   var = vv, d = S1$`delta% S`[match(vv, S1$variable)], p = S1$`Welch p S`[match(vv, S1$variable)]),
   data.frame(sp = 'V. beccabunga', var = vv, d = S1$`delta% V`[match(vv, S1$variable)], p = S1$`Welch p V`[match(vv, S1$variable)]))
-f2 <- f2[!is.na(f2$p), ]                                # FRAP S and Vit B3 S not testable
+f2 <- f2[!is.na(f2$p), ]                                # vitamin B3 not testable in S. vulgaris
 f2$sig <- f2$p < 0.05; f2$lab <- ifelse(f2$sig, CHEM_SHORT[f2$var], '')
-fig2 <- ggplot(f2, aes(d, -log10(p), colour = sp, shape = interaction(sp, sig))) +
+fig1 <- ggplot(f2, aes(d, -log10(p), colour = sp, shape = interaction(sp, sig))) +
   geom_hline(yintercept = -log10(0.05), linetype = 'dashed', colour = 'grey50', linewidth = 0.4) +
   geom_vline(xintercept = 0, colour = 'grey75', linewidth = 0.4) +
   geom_point(size = 2.4, stroke = 0.8) +
@@ -69,4 +75,4 @@ fig2 <- ggplot(f2, aes(d, -log10(p), colour = sp, shape = interaction(sp, sig)))
   theme_bw(base_size = 10) +
   theme(panel.grid.minor = element_blank(), legend.position = c(0.02, 0.98), legend.justification = c(0, 1),
         legend.text = element_text(face = 'italic'), legend.background = element_blank())
-ggsave(file.path(OUT, 'FigureS1_delta_vs_p.png'), fig2, width = 170, height = 110, units = 'mm', dpi = 600)
+ggsave(file.path(OUT, 'Figure1_delta_vs_p.png'), fig1, width = 170, height = 110, units = 'mm', dpi = 600)

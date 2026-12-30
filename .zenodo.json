@@ -1,0 +1,34 @@
+{
+  "title": "Data and R code for: Comparative agronomic and quality assessment of Silene vulgaris (Moench) Garcke and Veronica beccabunga L. grown in floating hydroponics as alternative salad crops",
+  "upload_type": "dataset",
+  "access_right": "open",
+  "license": "cc-by-4.0",
+  "language": "eng",
+  "description": "<p>Raw data, R scripts and complete statistical results for a comparison of two wild edible plants, <em>Silene vulgaris</em> and <em>Veronica beccabunga</em>, grown to the baby leaf stage in a floating system in a growth chamber under full-strength (H) and half-strength (H/2) Hoagland nutrient solution.</p><p>The data cover growth parameters (60 plants), yield (20 biological replicates) and chemical composition (18 pooled leaf samples: pigments, phenolics, flavonoids, proteins, soluble sugars, vitamins, minerals, trace elements and nitrate). The scripts reproduce Tables 1a-7 and Figures 1-4 of the manuscript: two-way ANOVA, Welch and Games-Howell tests, principal component analysis and PLS-DA. The additional statistics include the tests of assumptions, all PCA loadings and all PLS-DA VIP scores.</p><p>See README.md for the description of files and variables.</p>",
+  "creators": [
+    {
+      "name": "Crisci, Alfonso",
+      "affiliation": "Institute of BioEconomy (IBE), National Research Council of Italy (CNR)",
+      "orcid": "0000-0002-5495-6695"
+    },
+    {
+      "name": "Truschi, Stefania",
+      "affiliation": "University of Florence",
+      "orcid": "0000-0002-8403-2928"
+    },
+    {
+      "name": "Marini, Lorenzo",
+      "affiliation": "University of Florence",
+      "orcid": "0000-0003-4914-9511"
+    }
+  ],
+  "keywords": [
+    "Silene vulgaris",
+    "Veronica beccabunga",
+    "wild edible plants",
+    "floating system",
+    "nutrient solution strength",
+    "fresh-cut products",
+    "chemical composition"
+  ]
+}

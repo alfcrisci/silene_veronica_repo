@@ -1,9 +1,10 @@
 # =============================================================================
 # 02_pca.R : PCA on standardized variables (correlation matrix)
-#   morphological traits on plate means (n = 20) and chemical variables except FRAP (n = 18);
+#   growth parameters on means of biological replicates (n = 20); chemical parameters
+#   (n = 18; vitamin B3 only for V. beccabunga);
 #   combined + species-stratified PCAs; tests on PC1/PC2 scores:
 #   two-way ANOVA (type II) for combined, Welch's t-test H vs H/2 for stratified
-#   -> Figure 2 (morpho), Figure 3 (chem), Supplementary S3, S4
+#   -> Figure 2 (growth parameters), Figure 3 (chemical parameters)
 # =============================================================================
 GCOL <- c('S. vulgaris H' = '#1b9e77', 'S. vulgaris H/2' = '#9ad9c4', 'V. beccabunga H' = '#d95f02', 'V. beccabunga H/2' = '#f7c09a')
 GSHP <- c('S. vulgaris H' = 21, 'S. vulgaris H/2' = 21, 'V. beccabunga H' = 24, 'V. beccabunga H/2' = 24)
@@ -43,7 +44,8 @@ run_pca <- function(d, labels, title, key, nlab) {
                  arrow = arrow(length = unit(1.5, 'mm')), colour = 'grey40', linewidth = 0.35) +
     geom_text_repel(data = ldp, aes(x = PC1 * k, y = PC2 * k, label = lab), size = 2.6, colour = 'grey25',
                     segment.size = 0.2, max.overlaps = 30, seed = 1) +
-    geom_point(aes(fill = grp, shape = grp), size = 2.3, colour = 'black', stroke = 0.3) +
+    geom_point(aes(fill = grp, shape = grp), size = 2.3, colour = 'black', stroke = 0.3,
+               show.legend = TRUE) +             # ggplot2 >= 3.5: full legend in every panel, so that patchwork merges them
     scale_fill_manual(values = GCOL, name = NULL, limits = names(GCOL), drop = FALSE) +
     scale_colour_manual(values = GCOL, limits = names(GCOL), guide = 'none') +
     scale_shape_manual(values = GSHP, name = NULL, limits = names(GCOL), drop = FALSE) +
@@ -52,19 +54,19 @@ run_pca <- function(d, labels, title, key, nlab) {
     theme(panel.grid = element_blank(), plot.title = element_text(size = 9, face = 'bold'), legend.position = 'bottom')
 }
  
-CV <- setdiff(CHEM, 'frap')                     # FRAP not measured in S. vulgaris
-CV_LAB <- CHEM_SHORT[CV]
-m1 <- run_pca(M, MORPHO_SHORT, '(A) Both species', 'morpho_all', 8)
-m2 <- run_pca(M[M$sp == 'S', ], MORPHO_SHORT, '(B) S. vulgaris', 'morpho_S', 8)
-m3 <- run_pca(M[M$sp == 'V', ], MORPHO_SHORT, '(C) V. beccabunga', 'morpho_V', 8)
-c1 <- run_pca(CH, CV_LAB, '(A) Both species', 'chem_all', 10)
-c2 <- run_pca(CH[CH$sp == 'S', ], CV_LAB, '(B) S. vulgaris', 'chem_S', 10)     # Vit B3 constant -> dropped
-c3 <- run_pca(CH[CH$sp == 'V', ], CV_LAB, '(C) V. beccabunga', 'chem_V', 10)
+CV_BOTH <- setdiff(CHEM, names(LOD))            # vitamin B3 not quantifiable in S. vulgaris
+CV_V    <- CHEM                # vitamin B3 included for V. beccabunga
+m1 <- run_pca(M, MORPHO_SHORT, '(A) Both species', 'growth_all', 8)
+m2 <- run_pca(M[M$sp == 'S', ], MORPHO_SHORT, '(B) S. vulgaris', 'growth_S', 8)
+m3 <- run_pca(M[M$sp == 'V', ], MORPHO_SHORT, '(C) V. beccabunga', 'growth_V', 8)
+c1 <- run_pca(CH, CHEM_SHORT[CV_BOTH], '(A) Both species', 'chemical_all', 10)
+c2 <- run_pca(CH[CH$sp == 'S', ], CHEM_SHORT[CV_BOTH], '(B) S. vulgaris', 'chemical_S', 10)
+c3 <- run_pca(CH[CH$sp == 'V', ], CHEM_SHORT[CV_V], '(C) V. beccabunga', 'chemical_V', 10)
  
 lay <- function(a, b, c) (a | b | c) + plot_layout(guides = 'collect') &
   theme(legend.position = 'bottom', legend.text = element_text(face = 'italic'))
-ggsave(file.path(OUT, 'Figure2_PCA_morpho.png'), lay(m1, m2, m3), width = 180, height = 78, units = 'mm', dpi = 600)
-ggsave(file.path(OUT, 'Figure3_PCA_chem.png'),   lay(c1, c2, c3), width = 180, height = 78, units = 'mm', dpi = 600)
+ggsave(file.path(OUT, 'Figure2_PCA_growth.png'), lay(m1, m2, m3), width = 180, height = 78, units = 'mm', dpi = 600)
+ggsave(file.path(OUT, 'Figure3_PCA_chemical.png'),   lay(c1, c2, c3), width = 180, height = 78, units = 'mm', dpi = 600)
  
 S3 <- do.call(rbind, PCA_RES); rownames(S3) <- NULL
 S4 <- do.call(rbind, PCA_LOAD); rownames(S4) <- NULL
